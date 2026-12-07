@@ -685,7 +685,7 @@ class RewardsScreenState extends State<RewardsScreen> with SingleTickerProviderS
           padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.xs, AppSpace.lg, AppSpace.md),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              RewardArt(title: reward.title, category: reward.category, size: 52),
+              RewardArt(title: reward.title, category: reward.category, size: 52, photo: reward.photo),
               const SizedBox(width: AppSpace.md),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(reward.title, style: t.titleLarge),

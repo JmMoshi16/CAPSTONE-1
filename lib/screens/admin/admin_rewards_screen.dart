@@ -443,8 +443,8 @@ class _AdminRewardsScreenState extends State<AdminRewardsScreen> with SingleTick
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpace.xs),
-            leading: rewardPhoto(r.title) != null
-                ? RewardArt(title: r.title, category: r.category, size: 48, muted: !r.isActive)
+            leading: rewardPhoto(r.title, r.photo) != null
+                ? RewardArt(title: r.title, category: r.category, size: 48, muted: !r.isActive, photo: r.photo)
                 : Container(
               width: 48, height: 48,
               decoration: BoxDecoration(

@@ -156,7 +156,7 @@ Future<void> showEcoRateSheet(BuildContext context, {required int bio, required 
 Future<void> showScanDetailSheet(BuildContext context, WasteLog log) {
   final c = context.colors;
   final t = context.text;
-  final streakBonus = log.pointsAwarded - log.pointsEarned - log.badgeBonus;
+  final streakBonus = log.pointsAwarded - log.pointsEarned - log.badgeBonus - log.compactBonus;
   Widget row(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
         child: Row(children: [
@@ -176,6 +176,7 @@ Future<void> showScanDetailSheet(BuildContext context, WasteLog log) {
     const SizedBox(height: AppSpace.lg),
     row('Base points', '+${log.pointsEarned}'),
     if (streakBonus > 0) row('Streak bonus', '+$streakBonus'),
+    if (log.compactBonus > 0) row('Compact bonus', '+${log.compactBonus}'),
     if (log.badgeBonus > 0) row('Badge bonus', '+${log.badgeBonus}'),
     row('Credited', '+${log.pointsAwarded} pts'),
     row('Code reference', log.binId),   // the start of the scanned QR code (stored as binId)

@@ -51,19 +51,22 @@ int badgeBonus(Iterable<String> ids) => ids.fold(0, (total, id) => total + ((_ba
 /// One scan worth [base] points, made by [user] on [today]: what it credits, and the user as it will be after it.
 /// Badges are checked once, on the scan's own result; a points badge that only the bonus reaches unlocks on the
 /// next scan. The bonus counts like any points: spendable, and toward rank, level and the leaderboard.
-(ScanCredit, UserModel) creditScanFor(UserModel user, int base, DateTime today) {
+/// [compactBonus] (a crushed can, bottle or cup; the token's `bonusPoints`) is added after the streak multiplier, so
+/// it is never doubled, and counts as part of the scan. Scan + compact + badges never pass [kMaxCredit].
+(ScanCredit, UserModel) creditScanFor(UserModel user, int base, DateTime today, {int compactBonus = 0}) {
   final streak = nextStreak(user.streak, user.lastScanDate, today);
   final awarded = creditedPoints(base, streak);
+  final compact = cappedBonus(compactBonus, awarded);
   final scanned = UserModel(
     uid: user.uid, username: user.username, email: user.email, role: user.role,
-    points: user.points + awarded, lifetimePoints: user.lifetimePoints + awarded,
+    points: user.points + awarded + compact, lifetimePoints: user.lifetimePoints + awarded + compact,
     createdAt: user.createdAt, scanCount: user.scanCount + 1, streak: streak,
     lastScanDate: dayKey(today), badges: List<String>.from(user.badges),
   );
   final newBadges = computeNewBadges(scanned);
-  final bonus = cappedBonus(badgeBonus(newBadges), awarded);
+  final bonus = cappedBonus(badgeBonus(newBadges), awarded + compact);
   return (
-    ScanCredit(awarded, streakMultiplier(streak), newBadges, bonus),
+    ScanCredit(awarded, streakMultiplier(streak), newBadges, bonus, compact),
     scanned
       ..points += bonus
       ..lifetimePoints += bonus
@@ -82,10 +85,18 @@ class ScanCredit {
   final double multiplier;
   final List<String> newBadges;
   final int badgeBonus;      // paid for [newBadges]
-  const ScanCredit(this.pointsAwarded, this.multiplier, this.newBadges, [this.badgeBonus = 0]);
+  final int compactBonus;    // the item was crushed (token bonusPoints)
+  const ScanCredit(this.pointsAwarded, this.multiplier, this.newBadges, [this.badgeBonus = 0, this.compactBonus = 0]);
 
   /// Everything this scan added to the balance.
-  int get total => pointsAwarded + badgeBonus;
+  int get total => pointsAwarded + compactBonus + badgeBonus;
+}
+
+/// The compact bonus a kiosk token carries (`bonusPoints`, rules isNewKioskToken: a whole number 0-5); anything else
+/// pays nothing extra.
+int tokenCompactBonus(Map<String, dynamic> token) {
+  final v = token['bonusPoints'];
+  return v is int && v > 0 ? min(v, 5) : 0;
 }
 
 Map<String, dynamic> _badgeInfo(String id) =>
@@ -215,15 +226,17 @@ class FirebaseService {
   /// Credits one scan inside [tx] ([creditScanFor]): the waste log, points (base × streak multiplier, plus any
   /// badge bonus), lifetime points, streak and badges, so the log always records what was credited.
   static ScanCredit _creditScan(Transaction tx, DocumentSnapshot<Map<String, dynamic>> userDoc, WasteLog log,
-      DateTime today) {
+      DateTime today, {int compactBonus = 0}) {
     final userRef = _db.collection('users').doc(log.userId);
     final profileRef = _db.collection('profiles').doc(log.userId);
     final logRef = _db.collection('waste_logs').doc();
-    final (credit, after) = creditScanFor(UserModel.fromDoc(userDoc), log.pointsEarned, today);
+    final (credit, after) =
+        creditScanFor(UserModel.fromDoc(userDoc), log.pointsEarned, today, compactBonus: compactBonus);
 
     tx.set(logRef, WasteLog(
       userId: log.userId, wasteType: log.wasteType, pointsEarned: log.pointsEarned,
-      pointsAwarded: credit.total, badgeBonus: credit.badgeBonus, timestamp: today, binId: log.binId,
+      pointsAwarded: credit.total, badgeBonus: credit.badgeBonus, compactBonus: credit.compactBonus,
+      timestamp: today, binId: log.binId,
     ).toMap());
     tx.update(userRef, {
       'points':         after.points,
@@ -530,7 +543,7 @@ class FirebaseService {
       final credit = _creditScan(tx, userDoc, WasteLog(
         userId: userId, wasteType: wasteType, pointsEarned: base, timestamp: scanTime,
         binId: token.substring(0, min(8, token.length)),
-      ), scanTime);
+      ), scanTime, compactBonus: tokenCompactBonus(tokenData));
       return ScanClaim(QRValidationResult.valid, wasteType: wasteType, basePoints: base, credit: credit);
     });
 

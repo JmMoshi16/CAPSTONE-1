@@ -185,8 +185,13 @@ final _rewardPhotos = <(RegExp, String)>[
   (RegExp(r'classic'), 'classic'),
 ];
 
-/// A reward's product photo when its name is (or shares a flavour with) something Crave sells, else null.
-String? rewardPhoto(String title) {
+/// A reward's product photo: the one staff picked on the website ([choice] = rewards/{id}.photo; 'none' = no photo),
+/// else the one its name points to (it is, or shares a flavour with, something Crave sells), else null.
+String? rewardPhoto(String title, [String? choice]) {
+  if (choice == 'none') return null;
+  if (choice != null && choice.isNotEmpty && _rewardPhotos.any((r) => r.$2 == choice)) {
+    return 'assets/rewards/$choice.webp';
+  }
   final name = title.toLowerCase();
   for (final (words, photo) in _rewardPhotos) {
     if (words.hasMatch(name)) return 'assets/rewards/$photo.webp';
@@ -205,9 +210,12 @@ Color rewardColor(String category) => AppPalette.categories[category] ?? AppPale
 /// [heroTag] lets the picture fly into the detail page; [muted] greys it out (sold out).
 class RewardArt extends StatelessWidget {
   const RewardArt({super.key, required this.title, required this.category, this.size = 56, this.heroTag,
-      this.muted = false});
+      this.muted = false, this.photo});
 
   final String title, category;
+
+  /// The photo picked on the website (Reward.photo); null or '' = by name.
+  final String? photo;
   final double size;
   final String? heroTag;
   final bool muted;
@@ -216,7 +224,7 @@ class RewardArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final accent = muted ? c.textTertiary : rewardColor(category);
-    final photo = rewardPhoto(title);
+    final photo = rewardPhoto(title, this.photo);
     final shape = AppRadius.all(size * 0.28);
     final edge = Border.all(color: accent.withValues(alpha: c.isDark ? 0.40 : 0.22));
     final icon = Icon(rewardIconData(title, category), size: size * 0.5, color: muted ? c.textTertiary : c.ink(accent));
@@ -271,9 +279,12 @@ class RewardArt extends StatelessWidget {
 /// else its icon large on the category's tint. [muted] greys it out (sold out).
 class RewardPicture extends StatelessWidget {
   const RewardPicture({super.key, required this.title, required this.category, this.muted = false,
-      this.fit = BoxFit.cover});
+      this.fit = BoxFit.cover, this.photo});
 
   final String title, category;
+
+  /// The photo picked on the website (Reward.photo); null or '' = by name.
+  final String? photo;
   final bool muted;
 
   /// How the photo fills the box: cover (tiles, panels), or contain where the whole cup must show in a wide frame.
@@ -295,7 +306,7 @@ class RewardPicture extends StatelessWidget {
         child: Icon(rewardIconData(title, category), size: 44, color: muted ? c.textTertiary : c.ink(accent)),
       ),
     );
-    final photo = rewardPhoto(title);
+    final photo = rewardPhoto(title, this.photo);
     if (photo == null) return ExcludeSemantics(child: tint);
     return ExcludeSemantics(
       child: RewardArt._muted(muted, Image.asset(photo, fit: fit, errorBuilder: (_, __, ___) => tint)),

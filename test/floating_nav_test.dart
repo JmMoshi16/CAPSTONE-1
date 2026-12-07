@@ -246,6 +246,32 @@ void main() {
     }
   });
 
+  testWidgets('with large phone text (1.35x on a 360 dp phone) the names stay small, evenly spaced and apart', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: Builder(builder: (ctx) => MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(textScaler: const TextScaler.linear(1.35)),
+            child: const _Host(log: []),
+          )),
+    ));
+    await tester.pumpAndSettle();
+    const names = ['Home', 'Rewards', 'Scan', 'Activity', 'Profile'];
+    for (final name in names) {
+      final text = tester.widget<Text>(find.text(name));
+      final style = DefaultTextStyle.of(tester.element(find.text(name))).style.merge(text.style);
+      final size = (text.textScaler ?? MediaQuery.textScalerOf(tester.element(find.text(name)))).scale(style.fontSize!);
+      expect(size, lessThanOrEqualTo(11 * 1.15 + 0.01), reason: '$name grows with phone text only up to 1.15x');
+      expect(style.letterSpacing, 0, reason: '$name: normal letter spacing, the same selected or not');
+    }
+    for (var i = 0; i < names.length - 1; i++) {
+      final gap = tester.getRect(find.text(names[i + 1])).left - tester.getRect(find.text(names[i])).right;
+      expect(gap, greaterThanOrEqualTo(10), reason: 'room between ${names[i]} and ${names[i + 1]}');
+    }
+  });
+
   testWidgets('the capsule is 60 dp tall at normal text size, taller for larger text', (tester) async {
     await _pump(tester);
     final ctx = tester.element(find.text('Home'));

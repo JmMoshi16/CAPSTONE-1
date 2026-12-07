@@ -51,3 +51,6 @@ app.*.map.json
 /PROJECT_DEEP_AUDIT.md
 /IMPLEMENTATION_REPORT.md
 /PROJECT_DEEP_UI_UX_AUDIT.md
+
+# Release APK copied here for GitHub releases (never committed)
+/ECOReward.apk

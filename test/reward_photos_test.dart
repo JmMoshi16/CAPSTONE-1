@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ecoreward_bin/core/app_theme.dart';
+import 'package:ecoreward_bin/models/models.dart';
 import 'package:ecoreward_bin/widgets/ui.dart';
 
 const _dir = 'assets/rewards';
@@ -53,6 +54,24 @@ const _expected = {
 };
 
 void main() {
+  group('a photo chosen on the website (rewards/{id}.photo)', () {
+    test('a chosen café photo wins over the name', () {
+      expect(rewardPhoto('Dirty Matcha', 'fries'), '$_dir/fries.webp');
+    });
+    test("'none' means no photo: the drawn icon", () {
+      expect(rewardPhoto('Dirty Matcha', 'none'), isNull);
+    });
+    test('empty or unknown means: pick by name, as before', () {
+      expect(rewardPhoto('Dirty Matcha', ''), '$_dir/matcha_dream.webp');
+      expect(rewardPhoto('Dirty Matcha', 'not_a_photo'), '$_dir/matcha_dream.webp');
+    });
+    test('the reward keeps its choice when saved', () {
+      final r = Reward(title: 'Dirty Matcha', description: '', pointsCost: 50, category: 'Coffee', photo: 'fries');
+      expect(r.toMap()['photo'], 'fries');
+      expect(Reward(title: 'x', description: '', pointsCost: 1, category: 'Food').photo, '');
+    });
+  });
+
   test('each Crave product and each live reward gets its own photo', () {
     for (final MapEntry(key: title, value: photo) in _expected.entries) {
       expect(rewardPhoto(title), '$_dir/$photo.webp', reason: title);

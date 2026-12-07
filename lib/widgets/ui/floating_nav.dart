@@ -47,8 +47,12 @@ class FloatingPillNav extends StatefulWidget {
   /// The space above the bar for the bubble at the top of its hop (and its glow).
   static const double _rise = bubble / 2 - _drop + _lift + 4;
 
-  /// The bar's height at the user's text size: 60 at normal size, taller for larger text.
-  static double barHeight(BuildContext context) => 44 + MediaQuery.textScalerOf(context).scale(16);
+  /// The names grow with the phone's text size only up to 1.15x: five names share the bar, so at 1.35x they ran into
+  /// each other. Screen readers still read each tab's full name.
+  static TextScaler labelScaler(BuildContext context) => MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
+
+  /// The bar's height at the user's text size: 60 at normal size, a little taller for larger text.
+  static double barHeight(BuildContext context) => 44 + labelScaler(context).scale(16);
 
   @override
   State<FloatingPillNav> createState() => _FloatingPillNavState();
@@ -205,9 +209,9 @@ class _FloatingPillNavState extends State<FloatingPillNav> with SingleTickerProv
           style: context.text.labelSmall!.copyWith(
             color: selected ? c.accent : _quiet,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            letterSpacing: selected ? 0.3 : 0.1,
+            letterSpacing: 0,   // the selected name stands out by weight and colour, not by spreading wider
           ),
-          child: Text(tab.label, maxLines: 1),
+          child: Text(tab.label, maxLines: 1, textScaler: FloatingPillNav.labelScaler(context)),
         ),
       ),
     );
@@ -239,8 +243,8 @@ class _FloatingPillNavState extends State<FloatingPillNav> with SingleTickerProv
             child: Center(child: NavGlyph(a.glyph, size: 19, color: c.accent)),
           ),
         ),
-        label: Text(a.label, maxLines: 1,
-            style: context.text.labelSmall!.copyWith(color: _quiet, fontWeight: FontWeight.w600, letterSpacing: 0.1)),
+        label: Text(a.label, maxLines: 1, textScaler: FloatingPillNav.labelScaler(context),
+            style: context.text.labelSmall!.copyWith(color: _quiet, fontWeight: FontWeight.w600, letterSpacing: 0)),
       ),
     );
   }

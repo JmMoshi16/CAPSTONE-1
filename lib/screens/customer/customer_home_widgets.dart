@@ -120,7 +120,9 @@ class _HomeHero extends StatelessWidget {
 }
 
 /// The streak, where it is seen every day: a flame and the day count on frosted glass. Opens the streak details.
-String greetingFor(DateTime t) => t.hour < 12 ? 'Good morning' : t.hour < 17 ? 'Good afternoon' : 'Good evening';
+/// Morning 5:00-11:59, afternoon 12:00-17:59, evening from 18:00 through the night (1 AM is night, not morning).
+String greetingFor(DateTime t) =>
+    t.hour >= 5 && t.hour < 12 ? 'Good morning' : t.hour >= 12 && t.hour < 18 ? 'Good afternoon' : 'Good evening';
 
 /// "Good morning" that becomes "Good evening" by itself: Home can stay open from morning to night without a rebuild.
 class HomeGreeting extends StatefulWidget {
@@ -502,7 +504,7 @@ class _RewardCard extends StatelessWidget {
               decoration: BoxDecoration(borderRadius: AppRadius.all(AppRadius.md)),
               foregroundDecoration:
                   BoxDecoration(borderRadius: AppRadius.all(AppRadius.md), border: Border.all(color: c.border)),
-              child: RewardFill(title: reward.title, category: reward.category, level: level, parallax: parallax),
+              child: RewardFill(title: reward.title, category: reward.category, photo: reward.photo, level: level, parallax: parallax),
             ),
           ),
           Expanded(

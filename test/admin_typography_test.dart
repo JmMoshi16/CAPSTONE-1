@@ -1,4 +1,4 @@
-// The staff console type floor (DESIGN_SYSTEM.md): no text below 11 sp. Screens migrated to AdminType are
+// The staff console type floor (README, "Design system"): no text below 11 sp. Screens migrated to AdminType are
 // listed here; add each one as it moves off literal font sizes.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

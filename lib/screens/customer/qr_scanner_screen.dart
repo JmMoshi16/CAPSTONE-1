@@ -155,7 +155,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> with TickerProviderSt
 
     try {
       await NotificationService.showPointsCredited(
-          wasteType: wasteType, points: points, basePoints: basePoints, multiplier: credit.multiplier);
+          wasteType: wasteType, points: points + credit.compactBonus, basePoints: basePoints,
+          multiplier: credit.multiplier);
       for (final id in newBadges) {
         // A light tap for each badge unlocked (the success pulse follows)
         AppHaptics.primary();
@@ -179,6 +180,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> with TickerProviderSt
             basePoints: basePoints,
             multiplier: credit.multiplier,
             badgeBonus: credit.badgeBonus,
+            compactBonus: credit.compactBonus,
             token: token,
             username: widget.username,
             newBadges: newBadges,
@@ -397,12 +399,13 @@ Widget successScreenPreview({
   double multiplier = 1.5,
   List<String> newBadges = const [],
   int badgeBonus = 0,
+  int compactBonus = 0,
   int lifetimeBefore = 0,
   int pointsBefore = 120,
 }) =>
     _SuccessScreen(
       wasteType: wasteType, points: points, basePoints: basePoints, multiplier: multiplier, badgeBonus: badgeBonus,
-      token: 'test-token', username: 'tester', newBadges: newBadges, lifetimeBefore: lifetimeBefore,
+      compactBonus: compactBonus, token: 'test-token', username: 'tester', newBadges: newBadges, lifetimeBefore: lifetimeBefore,
       pointsBefore: pointsBefore,
     );
 
@@ -417,10 +420,12 @@ class _SuccessScreen extends StatefulWidget {
   final List<String> newBadges;
   /// Paid for [newBadges], on top of [points] (the scan itself).
   final int badgeBonus;
+  final int compactBonus;   // the item was crushed (kiosk token bonusPoints)
   final int lifetimeBefore;
   final int pointsBefore;
   const _SuccessScreen({
     this.badgeBonus = 0,
+    this.compactBonus = 0,
     this.pointsBefore = 0,
     required this.wasteType,
     required this.points,
@@ -496,7 +501,7 @@ class _SuccessScreenState extends State<_SuccessScreen> with TickerProviderState
   }
 
   /// Everything this scan credited: the scan and any badge bonus.
-  int get _total => widget.points + widget.badgeBonus;
+  int get _total => widget.points + widget.compactBonus + widget.badgeBonus;
 
   /// Rank before and after this scan's credited points (lifetime points drive rank).
   late final _rankBefore = getRank(widget.lifetimeBefore);
@@ -647,6 +652,9 @@ class _SuccessScreenState extends State<_SuccessScreen> with TickerProviderState
                       if (widget.multiplier > 1.0)
                         // Display only: what was credited, broken down (+15 × 1.5 streak bonus = +23).
                         Text('+${widget.basePoints} × ${_fmtMultiplier(widget.multiplier)} streak bonus = +${widget.points}',
+                            style: t.labelMedium!.copyWith(color: Colors.white.withValues(alpha: 0.95))),
+                      if (widget.compactBonus > 0)
+                        Text('+${widget.compactBonus} compact bonus · thanks for crushing it',
                             style: t.labelMedium!.copyWith(color: Colors.white.withValues(alpha: 0.95))),
                       if (widget.badgeBonus > 0)
                         Text('+${widget.badgeBonus} badge bonus',

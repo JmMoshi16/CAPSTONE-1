@@ -47,9 +47,9 @@ class RewardDetailScreen extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       decoration: cardDecoration(context, radius: AppRadius.xxl),
                       child: soldOut
-                          ? RewardPicture(title: reward.title, category: reward.category, muted: true,
+                          ? RewardPicture(title: reward.title, category: reward.category, muted: true, photo: reward.photo,
                               fit: BoxFit.contain)
-                          : RewardFill(title: reward.title, category: reward.category,
+                          : RewardFill(title: reward.title, category: reward.category, photo: reward.photo,
                               level: progress.clamp(0.0, 1.0), fit: BoxFit.contain),
                     ),
                   ),

@@ -14,9 +14,12 @@ import 'marks.dart';
 /// it seems to sit deeper than the card.
 class RewardFill extends StatefulWidget {
   const RewardFill({super.key, required this.title, required this.category, required this.level, this.parallax = 0,
-      this.fit = BoxFit.cover});
+      this.fit = BoxFit.cover, this.photo});
 
   final String title, category;
+
+  /// The photo picked on the website (Reward.photo); null or '' = by name.
+  final String? photo;
   final double level;
   final double parallax;
 
@@ -77,7 +80,7 @@ class RewardFillState extends State<RewardFill> with TickerProviderStateMixin {
     // Unzoomed: in an upright glass the covering photo is wider than the glass, so the drift has room at the sides.
     final picture = Transform.translate(
       offset: Offset(widget.parallax * -18, 0),
-      child: RewardPicture(title: widget.title, category: widget.category, fit: widget.fit),
+      child: RewardPicture(title: widget.title, category: widget.category, fit: widget.fit, photo: widget.photo),
     );
     return ClipRect(
       child: AnimatedBuilder(

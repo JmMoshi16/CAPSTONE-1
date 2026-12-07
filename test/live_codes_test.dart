@@ -27,10 +27,16 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'notifications_prompted': true}));
 
   group('the greeting follows the clock', () {
-    test('morning, afternoon, evening', () {
-      expect(greetingFor(DateTime(2026, 11, 7, 9)), 'Good morning');
-      expect(greetingFor(DateTime(2026, 11, 7, 14)), 'Good afternoon');
-      expect(greetingFor(DateTime(2026, 11, 7, 21)), 'Good evening');
+    test('morning 5-11, afternoon 12-17, evening from 18 through the night until 5', () {
+      String at(int h, [int m = 0]) => greetingFor(DateTime(2026, 11, 7, h, m));
+      expect(at(1, 10), 'Good evening', reason: 'just after midnight is still night, not morning');
+      expect(at(4, 59), 'Good evening');
+      expect(at(5), 'Good morning');
+      expect(at(11, 59), 'Good morning');
+      expect(at(12), 'Good afternoon');
+      expect(at(17, 59), 'Good afternoon');
+      expect(at(18), 'Good evening');
+      expect(at(23, 30), 'Good evening');
     });
 
     testWidgets('Home left open from morning to night says good evening, without a reload', (tester) async {

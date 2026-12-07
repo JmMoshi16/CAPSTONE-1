@@ -53,7 +53,7 @@ class RewardTile extends StatelessWidget {
       onLongPress!();
     }
 
-    Widget picture = RewardPicture(title: reward.title, category: reward.category, muted: soldOut);
+    Widget picture = RewardPicture(title: reward.title, category: reward.category, muted: soldOut, photo: reward.photo);
     if (heroTag != null) {
       picture = HeroMode(
         enabled: !AppMotion.reduced(context),

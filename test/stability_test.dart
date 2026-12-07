@@ -1,4 +1,4 @@
-// Phase 1 of the UI/UX transformation (PROJECT_REDESIGN_ROADMAP.md): one regression test per
+// Phase 1 of the UI/UX transformation: one regression test per
 // verified bug from the UI/UX audit. Each test failed before its fix.
 import 'dart:async';
 

@@ -1,5 +1,5 @@
 // Profile > settings sheets: how the programme works, privacy, appearance and password reset.
-// Every fact here comes from the code or the project's privacy notice (kiosk repo docs/privacy.md).
+// Every fact here comes from the code or the project's privacy notice (kiosk repo README, "Privacy").
 
 import 'package:flutter/material.dart';
 import '../../services/appearance.dart';
@@ -28,7 +28,8 @@ void showHowItWorksSheet(BuildContext context) {
               'A code works for 20 minutes and only once.'),
           _para(ctx, '3. Earn points',
               'Biodegradable ${pts['Biodegradable']} pts · Recyclable ${pts['Recyclable']} pts · Residual ${pts['Residual']} pts. '
-              'Scan on consecutive days for a streak: 1.5× points from day 3, 2× from day 7.'),
+              'Scan on consecutive days for a streak: 1.5× points from day 3, 2× from day 7. '
+              'Crush cans, bottles and cups before you drop them in for +5 more.'),
           _para(ctx, '4. Redeem at the counter',
               'Choose a reward in Rewards. You get a code; show it to staff within 7 days to collect your reward.'),
           _para(ctx, 'No phone with you?',

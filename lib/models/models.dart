@@ -92,6 +92,7 @@ class WasteLog {
   final int pointsEarned;  // base points for the category
   final int pointsAwarded; // what was actually credited (base × streak multiplier, plus [badgeBonus]) — show this (audit M-11)
   final int badgeBonus;    // the part of [pointsAwarded] paid for badges this scan unlocked
+  final int compactBonus;  // the part of [pointsAwarded] paid because the item was crushed
   final DateTime timestamp;
   final String binId;
 
@@ -102,6 +103,7 @@ class WasteLog {
     required this.pointsEarned,
     int? pointsAwarded,
     this.badgeBonus = 0,
+    this.compactBonus = 0,
     required this.timestamp,
     required this.binId,
   }) : pointsAwarded = pointsAwarded ?? pointsEarned;
@@ -112,6 +114,7 @@ class WasteLog {
         'pointsEarned': pointsEarned,
         'pointsAwarded': pointsAwarded,
         'badgeBonus': badgeBonus,
+        'compactBonus': compactBonus,
         'timestamp': FieldValue.serverTimestamp(),
         'binId': binId,
       };
@@ -125,6 +128,7 @@ class WasteLog {
       pointsEarned: asInt(d['pointsEarned']) ?? 0,
       pointsAwarded: asInt(d['pointsAwarded']),   // older logs: falls back to base
       badgeBonus: asInt(d['badgeBonus']) ?? 0,
+      compactBonus: asInt(d['compactBonus']) ?? 0,
       timestamp: localTime(d['timestamp']),
       binId: d['binId'] ?? '',
     );
@@ -140,6 +144,8 @@ class Reward {
   final String category; // 'Coffee', 'Food', 'Discount', 'Other'
   final bool isActive;
   final int stock; // -1 = unlimited, 0 = sold out, >0 = remaining
+  /// Picked on the website: a café photo's name (assets/rewards/<name>.webp), 'none', or '' = by name.
+  final String photo;
 
   Reward({
     this.id,
@@ -149,6 +155,7 @@ class Reward {
     required this.category,
     this.isActive = true,
     this.stock = -1,
+    this.photo = '',
   });
 
   Map<String, dynamic> toMap() => {
@@ -158,6 +165,7 @@ class Reward {
         'category': category,
         'isActive': isActive,
         'stock': stock,
+        'photo': photo,
       };
 
   factory Reward.fromDoc(DocumentSnapshot doc) {
@@ -172,6 +180,7 @@ class Reward {
       isActive: isActiveVal == true || isActiveVal == 'true',
       // Firestore docs without stock field default to -1 (unlimited)
       stock: asInt(d['stock']) ?? -1,
+      photo: d['photo'] is String ? d['photo'] as String : '',
     );
   }
 }
